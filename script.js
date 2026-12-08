@@ -19,14 +19,24 @@ const categoryList = ["Personal", "School"];
 const totalTasks = document.getElementById("total-tasks");
 const completedTasks = document.getElementById("completed-tasks");
 const pendingTasks = document.getElementById("pending-tasks");
-
-const dateAlertOverlay = document.getElementById("date-alert-overlay");
+const AlertOverlay = document.getElementById("message-alert-overlay");
+const continueBtn = document.getElementById("alert-close-btn");
 
 const tasks = JSON.parse(localStorage.getItem("tasks")) || [];
 let activeFilter = "all";
 let editingTaskId = null;
 
 const addTask = (title, category, date) => {
+  tasks.forEach((task) => {
+    if(task.title === title) {
+      renderAlert("A task with this title already exists.");
+      return;
+    }
+  });
+  if(title.trim() === "") {
+    renderAlert("Task title cannot be empty.");
+    return;
+  }
   if (editingTaskId !== null) {
     let taskIndex = tasks.findIndex((task) => task.id === editingTaskId);
     if (taskIndex !== -1) {
@@ -77,7 +87,7 @@ const categoryColor = (category) => {
 };
 
 const renderTasks = (tasksToRender = tasks) => {
-  taskList.innerHTML = "";
+   taskList.innerHTML = "";
   let searchValue = searchInput.value.toLowerCase();
 
   let filteredTasks = [...tasksToRender].filter((task) => {
@@ -184,6 +194,12 @@ const renderTasks = (tasksToRender = tasks) => {
   updateStats();
 };
 
+const renderAlert = (message) => {
+  AlertOverlay.removeAttribute("hidden");
+  const alertMessage = AlertOverlay.querySelector("#alert-message");
+  alertMessage.textContent = message;
+}
+
 addTaskBtn.addEventListener("click", () => {
   modalOverlay.querySelector("#task-modal-heading").textContent =
     "Add New Task";
@@ -225,7 +241,7 @@ taskForm.addEventListener("submit", (e) => {
     modalOverlay.setAttribute("hidden", true);
     taskForm.reset();
   } else {
-    alert(
+    renderAlert(
       "Please fill all fields and ensure the due date is today or in the future.",
     );
   }
@@ -235,6 +251,16 @@ modalOverlay.addEventListener("click", (e) => {
   if (e.target === modalOverlay) {
     modalOverlay.setAttribute("hidden", true);
   }
+});
+
+AlertOverlay.addEventListener("click", (e) => {
+  if (e.target === AlertOverlay) {
+    AlertOverlay.setAttribute("hidden", true);
+  }
+});
+
+continueBtn.addEventListener("click", () => {
+  AlertOverlay.setAttribute("hidden", true);
 });
 
 cancelTaskBtn.addEventListener("click", () => {
@@ -248,3 +274,5 @@ searchInput.addEventListener("input", () => {
 document.addEventListener("DOMContentLoaded", () => {
   renderTasks();
 });
+
+

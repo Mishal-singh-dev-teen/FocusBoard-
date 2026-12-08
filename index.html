@@ -1,25 +1,34 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
+    <!-- Core metadata -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FocusBoard helps you organize school and personal tasks, track deadlines, and monitor your progress in one workspace.">
+    <meta name="keywords" content="FocusBoard, task manager, task organizer, student planner, productivity dashboard">
+    <meta name="author" content="Mishal Singh">
+    <meta name="robots" content="index, follow">
 
-    <meta name="description" content="Organize tasks, track deadlines, and stay focused with FocusBoard, a simple task manager for school and personal work.">
-    <meta name="application-name" content="FocusBoard">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="FocusBoard | Simple Task Manager">
-    <meta property="og:description" content="Organize tasks, track deadlines, and stay focused with FocusBoard.">
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="FocusBoard | Simple Task Manager">
-    <meta name="twitter:description" content="Organize tasks, track deadlines, and stay focused with FocusBoard.">
-
+    <!-- Browser appearance -->
+    <meta name="color-scheme" content="dark">
     <meta name="theme-color" content="#0F172A">
 
-    <title>FocusBoard | Simple Task Manager</title>
+    <!-- Open Graph sharing metadata -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="FocusBoard">
+    <meta property="og:locale" content="en_IN">
+    <meta property="og:title" content="FocusBoard | Task Manager">
+    <meta property="og:description" content="Organize school and personal tasks, track deadlines, and monitor your progress with FocusBoard.">
 
+    <!-- Twitter / X sharing metadata -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="FocusBoard | Task Manager">
+    <meta name="twitter:description" content="Organize tasks, track deadlines, and stay focused with FocusBoard.">
+
+    <title>FocusBoard | Task Manager</title>
     <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
 </head>
 
 <body>
@@ -30,135 +39,95 @@
         <aside class="sidebar">
 
             <div class="brand">
-                <img
-                    class="brand-icon"
-                    src="assets/school-logo.webp"
-                    alt="St Patrick's Academy school logo"
-                    width="48"
-                    height="48"
-                >
+                <img src="assets/school-logo.webp" alt="School logo" class="brand-icon">
                 <h2>FocusBoard</h2>
             </div>
 
             <div class="sidebar-content">
 
-                <p class="sidebar-heading">WORKSPACE</p>
+                <div class="sidebar-section">
+                    <p class="sidebar-heading">MENU</p>
+                    <nav class="sidebar-nav" aria-label="Main navigation">
+                        <div class="nav-item active">
+                            <span class="nav-icon" aria-hidden="true">⌂</span>
+                            <span>Overview</span>
+                        </div>
+                    </nav>
+                </div>
 
-                <nav class="sidebar-nav" aria-label="Main navigation">
-                    <div class="nav-item active">
-                        <span class="nav-icon" aria-hidden="true">⌂</span>
-                        <span>Overview</span>
+                <div class="sidebar-section">
+                    <p class="sidebar-heading category-heading">CATEGORIES</p>
+                    <div class="category-list">
+                        <div class="category-item">
+                            <span class="category-dot school"></span>
+                            <span>School</span>
+                        </div>
+                        <div class="category-item">
+                            <span class="category-dot personal"></span>
+                            <span>Personal</span>
+                        </div>
                     </div>
-                </nav>
-
-                <!-- Categories -->
-                <p class="sidebar-heading category-heading">CATEGORIES</p>
-
-                <div class="category-list">
-
-                    <div class="category-item">
-                        <span class="category-dot school"></span>
-                        School
-                    </div>
-
-                    <div class="category-item">
-                        <span class="category-dot personal"></span>
-                        Personal
-                    </div>
-
                 </div>
 
             </div>
 
-            <!-- Signature -->
-            <div class="sidebar-signature">
-                ~ Mishal Singh
-            </div>
+            <p class="sidebar-signature">Made by Mishal Singh ✦</p>
 
         </aside>
 
-
-        <!-- Main Dashboard -->
+        <!-- Main content -->
         <main class="main-content">
 
             <!-- Header -->
             <header class="app-header">
-
                 <div class="header-text">
-                    <p class="welcome-text">YOUR WORKSPACE</p>
-
-                    <h1>Dashboard</h1>
-
-                    <p class="header-subtitle">
-                        Manage your tasks and stay focused.
-                    </p>
+                    <p class="welcome-text">YOUR PERSONAL WORKSPACE</p>
+                    <h1>Overview</h1>
+                    <p class="header-subtitle">Organize your work and keep moving forward.</p>
                 </div>
 
-                <button type="button" id="add-task-btn">
-                    + Add Task
-                </button>
-
+                <button type="button" id="add-task-btn">+ Add Task</button>
             </header>
 
-
-            <!-- Statistics -->
+            <!-- Task statistics -->
             <section class="stats-container" aria-label="Task statistics">
 
-                <div class="stat-card">
-
+                <article class="stat-card">
                     <div class="stat-top">
                         <p>Total Tasks</p>
                         <span class="stat-icon blue" aria-hidden="true">▤</span>
                     </div>
-
                     <h2 id="total-tasks">0</h2>
+                    <p class="stat-description">Tasks in your workspace</p>
+                </article>
 
-                    <p class="stat-description">All your tasks</p>
-
-                </div>
-
-
-                <div class="stat-card">
-
+                <article class="stat-card">
                     <div class="stat-top">
                         <p>Completed</p>
                         <span class="stat-icon green" aria-hidden="true">✓</span>
                     </div>
-
-                    <h2 id="completed-tasks">0</h2>
-
+                    <h2 id="completed-tasks" title="Show completed tasks" role="button" tabindex="0">0</h2>
                     <p class="stat-description">Tasks finished</p>
+                </article>
 
-                </div>
-
-
-                <div class="stat-card">
-
+                <article class="stat-card">
                     <div class="stat-top">
                         <p>Pending</p>
                         <span class="stat-icon orange" aria-hidden="true">◷</span>
                     </div>
-
-                    <h2 id="pending-tasks">0</h2>
-
-                    <p class="stat-description">Tasks remaining</p>
-
-                </div>
+                    <h2 id="pending-tasks" title="Show pending tasks" role="button" tabindex="0">0</h2>
+                    <p class="stat-description">Tasks still in progress</p>
+                </article>
 
             </section>
 
-
-            <!-- Task Management -->
+            <!-- Tasks section -->
             <section class="tasks-section">
 
                 <div class="tasks-header">
-
                     <div>
                         <h2>My Tasks</h2>
-
-                        <p class="section-subtitle">
-                            Keep track of everything you need to do.
-                        </p>
+                        <p class="section-subtitle">Keep track of what needs to get done.</p>
                     </div>
 
                     <input
@@ -167,193 +136,87 @@
                         placeholder="Search tasks..."
                         aria-label="Search tasks"
                     >
-
                 </div>
 
-
-                <!-- Task Filters -->
-                <div class="filter-container">
-
-                    <button type="button" class="filter-btn active" data-filter="all">
-                        All
-                    </button>
-
-                    <button type="button" class="filter-btn" data-filter="pending">
-                        Pending
-                    </button>
-
-                    <button type="button" class="filter-btn" data-filter="completed">
-                        Completed
-                    </button>
-
+                <div class="filter-container" aria-label="Filter tasks">
+                    <button type="button" class="filter-btn active" data-filter="all">All Tasks</button>
+                    <button type="button" class="filter-btn" data-filter="pending">Pending</button>
+                    <button type="button" class="filter-btn" data-filter="completed">Completed</button>
                 </div>
 
-
-                <!-- Task List -->
-                <div id="task-list" class="task-list" aria-live="polite">
-
-                    <p class="empty-message">
-                        No tasks yet. Add your first task!
-                    </p>
-
-                </div>
+                <div class="task-list" id="task-list"></div>
 
             </section>
 
-
-            <!-- Footer -->
             <footer class="main-footer">
-                FocusBoard · Stay organized, stay focused.
+                FocusBoard &copy; 2026 · Stay focused. Keep growing.
             </footer>
 
         </main>
 
     </div>
 
-
     <!-- Add / Edit Task Modal -->
-    <div id="modal-overlay" class="modal-overlay" hidden>
-
-        <div
-            class="modal-card"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="task-modal-heading"
-        >
+    <div class="modal-overlay" id="modal-overlay" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="task-modal-heading">
 
             <h2 id="task-modal-heading">Add New Task</h2>
 
             <form id="task-form">
 
                 <div class="form-group">
-
-                    <label for="task-title">Task Name</label>
-
+                    <label for="task-title">Task Title</label>
                     <input
                         type="text"
                         id="task-title"
-                        placeholder="e.g. Finish homework"
+                        placeholder="Enter your task"
                         required
                     >
-
                 </div>
 
-
                 <div class="form-group">
-
                     <label for="task-category">Category</label>
-
-                    <select id="task-category">
-
-                        <option value="School">School</option>
+                    <select id="task-category" required>
+                        <option value="" disabled selected>Select a category</option>
                         <option value="Personal">Personal</option>
-
+                        <option value="School">School</option>
                     </select>
-
                 </div>
-
 
                 <div class="form-group">
-
                     <label for="task-date">Due Date</label>
-
-                    <input
-                        type="date"
-                        id="task-date"
-                        required
-                    >
-
+                    <input type="date" id="task-date" required>
                 </div>
-
 
                 <div class="form-actions">
-
-                    <button type="button" id="cancel-task-btn">
-                        Cancel
-                    </button>
-
-                    <button type="submit" id="save-task-btn">
-                        Save Task
-                    </button>
-
+                    <button type="button" id="cancel-task-btn">Cancel</button>
+                    <button type="submit" id="save-task-btn">Save Task</button>
                 </div>
 
             </form>
 
         </div>
-
     </div>
 
 
-    <!-- Date Alert Modal -->
-    <div id="date-alert-overlay" class="modal-overlay" hidden>
 
-        <div
-            class="modal-card date-alert-card"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="date-alert-heading"
-        >
+    <!-- General Message Alert Modal -->
+    <div class="modal-overlay" id="message-alert-overlay" hidden>
+        <div class="modal-card message-alert-card" role="dialog" aria-modal="true" aria-labelledby="message-alert-heading">
 
-            <div class="alert-icon date-alert-icon">!</div>
+            <div class="alert-icon message-alert-icon" aria-hidden="true">i</div>
 
-            <p class="alert-label">DEADLINE REMINDER</p>
-
-            <h2 id="date-alert-heading">Task Deadline Reached</h2>
-
-            <p class="alert-description">
-                This task has reached its due date and is still pending.
-                What would you like to do?
-            </p>
-
-            <div class="date-task-details">
-
-                
-
-                
-
-                
-
-            </div>
-
-
-        </div>
-
-    </div>
-
-
-    <!-- Custom Message Alert Modal -->
-    <div id="message-alert-overlay" class="modal-overlay" hidden>
-
-        <div
-            class="modal-card message-alert-card"
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="message-alert-heading"
-        >
-
-            <div class="alert-icon message-alert-icon">i</div>
-
-            <h2 id="message-alert-heading">Notification</h2>
-
-            <p id="alert-message" class="alert-message">
-                Alert message appears here.
+            <h2 id="message-alert-heading">Notice</h2>
+            <p id="alert-message" role="status" aria-live="polite">
+                Your message will appear here.
             </p>
 
             <div class="message-alert-actions">
-
-                <button type="button" id="alert-close-btn">
-                    Continue
-                </button>
-
+                <button type="button" id="alert-close-btn">Continue</button>
             </div>
 
         </div>
-
     </div>
-
-
-    <script src="script.js"></script>
 
 </body>
 </html>

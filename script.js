@@ -38,11 +38,6 @@ const addTask = (title, category, date) => {
     renderAlert("A task with this title already exists.");
   }
 
-  if (title.trim() === "") {
-    renderAlert("Task title cannot be empty.");
-    return false;
-  }
-
   if (editingTaskId !== null) {
     let taskIndex = tasks.findIndex((task) => task.id === editingTaskId);
 

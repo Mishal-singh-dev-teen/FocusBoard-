@@ -25,35 +25,41 @@ const continueBtn = document.getElementById("alert-close-btn");
 const tasks = JSON.parse(localStorage.getItem("tasks")) || [];
 let activeFilter = "all";
 let editingTaskId = null;
+let overdueTasks = [];
 
 const addTask = (title, category, date) => {
-  tasks.forEach((task) => {
-    if(task.title === title) {
-      renderAlert("A task with this title already exists.");
-      return;
-    }
-  });
-  if(title.trim() === "") {
-    renderAlert("Task title cannot be empty.");
-    return;
+  const isDuplicate = tasks.some(
+    (task) =>
+      task.title.trim().toLowerCase() === title.trim().toLowerCase() &&
+      task.id !== editingTaskId,
+  );
+
+  if (isDuplicate) {
+    renderAlert("A task with this title already exists.");
   }
+
+  if (title.trim() === "") {
+    renderAlert("Task title cannot be empty.");
+    return false;
+  }
+
   if (editingTaskId !== null) {
     let taskIndex = tasks.findIndex((task) => task.id === editingTaskId);
+
     if (taskIndex !== -1) {
-     
       tasks[taskIndex] = {
         id: editingTaskId,
         title,
         category,
         date,
-        completed: tasks[taskIndex].completed
+        completed: tasks[taskIndex].completed,
       };
+
       localStorage.setItem("tasks", JSON.stringify(tasks));
       editingTaskId = null;
+      return true;
     }
-  }
-   else {
-
+  } else {
     let newTask = {
       id: Date.now(),
       title,
@@ -61,10 +67,12 @@ const addTask = (title, category, date) => {
       date,
       completed: false,
     };
-
     tasks.push(newTask);
     localStorage.setItem("tasks", JSON.stringify(tasks));
+    return true;
   }
+
+  return false;
 };
 
 const updateStats = () => {
@@ -87,7 +95,7 @@ const categoryColor = (category) => {
 };
 
 const renderTasks = (tasksToRender = tasks) => {
-   taskList.innerHTML = "";
+  taskList.innerHTML = "";
   let searchValue = searchInput.value.toLowerCase();
 
   let filteredTasks = [...tasksToRender].filter((task) => {
@@ -104,6 +112,8 @@ const renderTasks = (tasksToRender = tasks) => {
     return matchesSearch && matchesFilter;
   });
 
+  // Filtered task loop
+
   filteredTasks.forEach((task) => {
     const taskItem = document.createElement("div");
     taskItem.className = task.completed ? "task-card completed" : "task-card";
@@ -111,18 +121,18 @@ const renderTasks = (tasksToRender = tasks) => {
     taskItem.innerHTML = `
     <div class="task-details">
 
-        <h3 class="task-title">${task.title}</h3>
+        <h3 class="task-title"></h3>
 
         <div class="task-meta">
-
-            <span class="${categoryColor(task.category)}">
-                ${task.category}
-            </span>
-
-            <span class="task-date">
-                Due: ${task.date}
-            </span>
-
+        
+        <span class="${categoryColor(task.category)}">
+        ${task.category}
+        </span>
+        
+        <span class="task-date">
+        Due: ${task.date}
+        </span>
+        
         </div>
 
     </div>
@@ -130,31 +140,32 @@ const renderTasks = (tasksToRender = tasks) => {
     <div class="task-actions">
 
         <button type="button" class="complete-btn">
-            ${task.completed ? "Undo" : "Complete"}
+        ${task.completed ? "Undo" : "Complete"}
         </button>
-
+        
         <button
-            type="button"
-            class="edit-btn"
-            aria-label="Edit task"
-            title="Edit task"
+        type="button"
+        class="edit-btn"
+        aria-label="Edit task"
+        title="Edit task"
         >
-            &#9998;
+        &#9998;
         </button>
-
+        
         <button
             type="button"
             class="delete-btn"
             aria-label="Delete task"
             title="Delete task"
-        >
+            >
             &#128465;
-        </button>
-
-    </div>
-`;
-
+            </button>
+            
+            </div>
+            `;
     taskList.appendChild(taskItem);
+    const taskTitleElement = taskItem.querySelector(".task-title");
+    taskTitleElement.textContent = task.title;
 
     let completeTaskBtn = taskItem.querySelector(".complete-btn");
     let editTaskBtn = taskItem.querySelector(".edit-btn");
@@ -198,12 +209,14 @@ const renderAlert = (message) => {
   AlertOverlay.removeAttribute("hidden");
   const alertMessage = AlertOverlay.querySelector("#alert-message");
   alertMessage.textContent = message;
-}
+};
 
 addTaskBtn.addEventListener("click", () => {
   modalOverlay.querySelector("#task-modal-heading").textContent =
     "Add New Task";
   modalOverlay.removeAttribute("hidden");
+  editingTaskId = null;
+  taskForm.reset();
 });
 
 completedTasks.addEventListener("click", () => {
@@ -232,14 +245,19 @@ taskForm.addEventListener("submit", (e) => {
   let category = taskCategory.value;
   let date = taskDate.value;
 
-  let nowDate = new Date().setHours(0, 0, 0, 0);
-  let selectedDate = new Date(date).getTime();
+  let nowDate = new Date();
+  nowDate.setHours(0, 0, 0, 0);
 
-  if (title && category && selectedDate >= nowDate) {
-    addTask(title, category, date);
-    renderTasks();
-    modalOverlay.setAttribute("hidden", true);
-    taskForm.reset();
+  let selectedDate = new Date(date);
+
+  if (title.trim() !== "" && category && date && selectedDate >= nowDate) {
+    const success = addTask(title, category, date);
+
+    if (success) {
+      renderTasks();
+      modalOverlay.setAttribute("hidden", true);
+      taskForm.reset();
+    }
   } else {
     renderAlert(
       "Please fill all fields and ensure the due date is today or in the future.",
@@ -250,6 +268,8 @@ taskForm.addEventListener("submit", (e) => {
 modalOverlay.addEventListener("click", (e) => {
   if (e.target === modalOverlay) {
     modalOverlay.setAttribute("hidden", true);
+    editingTaskId = null;
+    taskForm.reset();
   }
 });
 
@@ -265,6 +285,8 @@ continueBtn.addEventListener("click", () => {
 
 cancelTaskBtn.addEventListener("click", () => {
   modalOverlay.setAttribute("hidden", true);
+  editingTaskId = null;
+  taskForm.reset();
 });
 
 searchInput.addEventListener("input", () => {
@@ -273,6 +295,18 @@ searchInput.addEventListener("input", () => {
 
 document.addEventListener("DOMContentLoaded", () => {
   renderTasks();
+  [...tasks].forEach((task) => {
+    if (
+      !task.completed &&
+      new Date(task.date) < new Date().setHours(0, 0, 0, 0)
+    ) {
+      overdueTasks.push(task);
+    }
+  });
+
+  if (overdueTasks.length > 0) {
+    const overdueTitles = overdueTasks.map((task) => task.title).join(", ");
+
+    renderAlert(`These tasks are overdue: ${overdueTitles}`);
+  }
 });
-
-

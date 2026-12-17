@@ -93,7 +93,11 @@ const renderTasks = (tasksToRender = tasks) => {
   taskList.innerHTML = "";
   let searchValue = searchInput.value.toLowerCase();
 
-  let filteredTasks = [...tasksToRender].filter((task) => {
+  let sortedTasks = [...tasksToRender].sort((a, b) => {
+    return new Date(a.date) - new Date(b.date);
+  });
+
+  let filteredTasks = [...sortedTasks].filter((task) => {
     let matchesSearch =
       task.title.toLowerCase().includes(searchValue) ||
       task.category.toLowerCase().includes(searchValue) ||
@@ -109,96 +113,108 @@ const renderTasks = (tasksToRender = tasks) => {
 
   // Filtered task loop
 
-  filteredTasks.forEach((task) => {
-    const taskItem = document.createElement("div");
-    taskItem.className = task.completed ? "task-card completed" : "task-card";
 
-    taskItem.innerHTML = `
-    <div class="task-details">
 
-        <h3 class="task-title"></h3>
 
-        <div class="task-meta">
-        
-        <span class="${categoryColor(task.category)}">
-        ${task.category}
-        </span>
-        
-        <span class="task-date">
-        Due: ${task.date}
-        </span>
-        
-        </div>
+  if (filteredTasks.length === 0) {
+    taskList.innerHTML = `<div class="empty-message" id="empty-state">
+            <p>No tasks yet. Start by adding your first task!</p>
+        </div>`
+  }
+  else {
+    filteredTasks.forEach((task) => {
+      const taskItem = document.createElement("div");
+      taskItem.className = task.completed ? "task-card completed" : "task-card";
 
-    </div>
+      taskItem.innerHTML = `
+      <div class="task-details">
+      
+          <h3 class="task-title"></h3>
+          
+          <div class="task-meta">
+          
+          <span class="${categoryColor(task.category)}">
+          ${task.category}
+          </span>
+          
+          <span class="task-date">
+          Due: ${task.date}
+          </span>
+          
+          </div>
+  
+          </div>
+          
+          <div class="task-actions">
+  
+          <button type="button" class="complete-btn">
+          ${task.completed ? "Undo" : "Complete"}
+          </button>
+          
+          <button
+          type="button"
+          class="edit-btn"
+          aria-label="Edit task"
+          title="Edit task"
+          >
+          &#9998;
+          </button>
+          
+          <button
+              type="button"
+              class="delete-btn"
+              aria-label="Delete task"
+              title="Delete task"
+              >
+              &#128465;
+              </button>
+              
+              </div>
+              `;
+      taskList.appendChild(taskItem);
+      const taskTitleElement = taskItem.querySelector(".task-title");
+      taskTitleElement.textContent = task.title;
 
-    <div class="task-actions">
+      let completeTaskBtn = taskItem.querySelector(".complete-btn");
+      let editTaskBtn = taskItem.querySelector(".edit-btn");
 
-        <button type="button" class="complete-btn">
-        ${task.completed ? "Undo" : "Complete"}
-        </button>
-        
-        <button
-        type="button"
-        class="edit-btn"
-        aria-label="Edit task"
-        title="Edit task"
-        >
-        &#9998;
-        </button>
-        
-        <button
-            type="button"
-            class="delete-btn"
-            aria-label="Delete task"
-            title="Delete task"
-            >
-            &#128465;
-            </button>
-            
-            </div>
-            `;
-    taskList.appendChild(taskItem);
-    const taskTitleElement = taskItem.querySelector(".task-title");
-    taskTitleElement.textContent = task.title;
+      completeTaskBtn.addEventListener("click", () => {
+        task.completed = !task.completed;
 
-    let completeTaskBtn = taskItem.querySelector(".complete-btn");
-    let editTaskBtn = taskItem.querySelector(".edit-btn");
-
-    completeTaskBtn.addEventListener("click", () => {
-      task.completed = !task.completed;
-
-      localStorage.setItem("tasks", JSON.stringify(tasks));
-
-      renderTasks();
-    });
-
-    let deleteTaskBtn = taskItem.querySelector(".delete-btn");
-
-    deleteTaskBtn.addEventListener("click", () => {
-      let taskIndex = tasks.findIndex((t) => t.id === task.id);
-
-      if (taskIndex !== -1) {
-        tasks.splice(taskIndex, 1);
         localStorage.setItem("tasks", JSON.stringify(tasks));
+
         renderTasks();
-      }
+      });
+
+      let deleteTaskBtn = taskItem.querySelector(".delete-btn");
+
+      deleteTaskBtn.addEventListener("click", () => {
+        let taskIndex = tasks.findIndex((t) => t.id === task.id);
+
+        if (taskIndex !== -1) {
+          tasks.splice(taskIndex, 1);
+          localStorage.setItem("tasks", JSON.stringify(tasks));
+          renderTasks();
+        }
+      });
+
+      editTaskBtn.addEventListener("click", () => {
+        editingTaskId = task.id;
+
+        taskTitle.value = task.title;
+        taskCategory.value = task.category;
+        taskDate.value = task.date;
+        modalOverlay.querySelector("#task-modal-heading").textContent =
+          "Edit Task";
+        modalOverlay.removeAttribute("hidden");
+      });
     });
 
-    editTaskBtn.addEventListener("click", () => {
-      editingTaskId = task.id;
-
-      taskTitle.value = task.title;
-      taskCategory.value = task.category;
-      taskDate.value = task.date;
-      modalOverlay.querySelector("#task-modal-heading").textContent =
-        "Edit Task";
-      modalOverlay.removeAttribute("hidden");
-    });
-  });
-
+  }
   updateStats();
+
 };
+
 
 const renderAlert = (message) => {
   AlertOverlay.removeAttribute("hidden");
@@ -207,6 +223,8 @@ const renderAlert = (message) => {
 };
 
 addTaskBtn.addEventListener("click", () => {
+
+
   modalOverlay.querySelector("#task-modal-heading").textContent =
     "Add New Task";
   modalOverlay.removeAttribute("hidden");
@@ -230,7 +248,11 @@ filterBtns.forEach((btn) => {
     activeFilter = btn.dataset.filter;
     renderTasks();
     btn.classList.add("active");
+
+
   });
+
+
 });
 
 taskForm.addEventListener("submit", (e) => {
